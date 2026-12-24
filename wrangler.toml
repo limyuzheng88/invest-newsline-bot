@@ -1,0 +1,43 @@
+# Default name suggested on the "Deploy to Cloudflare" form: replace "your-topic"
+# with your own, e.g. "finance-news-bot" (lowercase letters, numbers, dashes only).
+# The original bot's deploy (deploy.yml) uses the WORKER_NAME variable instead
+# (default "ai-news-bot"), so this line never renames it.
+name = "invest-newsline-bot"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Every 15 minutes, check ONE source (taking turns), so each run stays inside the free plan's
+# CPU limit. With 3 sources, each is checked every 45 minutes; with 6 sources, every 90 minutes.
+# Checking more often doesn't use more Gemini quota: summaries are only made for new posts.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Create with: npx wrangler kv namespace create STATE  — then paste the id below.
+[[kv_namespaces]]
+binding = "STATE"
+id = "cb1febb8847244bbac431684981f867c"
+
+# Workers Logs: keeps the bot's logs (errors, Gemini/Telegram failures, "check done")
+# searchable in Cloudflare → Workers & Pages → this Worker → Logs. Free plan: a few
+# hundred entries a day from this bot, far under the daily allowance.
+[observability]
+enabled = true
+
+# Cloudflare Issues: groups repeated errors (failed summaries, undelivered messages,
+# unreachable sites) into issues on the Workers & Pages → Issues page.
+[observability.issues]
+enabled = true
+
+# Traces: timing for each step of a run (site fetch, article, Gemini, Telegram, KV),
+# under Workers & Pages → this Worker → Observability → Traces. Every run is traced
+# (default sampling of 1): about 10-20 small spans per run, well within the free allowance.
+[observability.traces]
+enabled = true
+
+[vars]
+# Main model, then backups (comma-separated) tried in order if it is busy or unavailable.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_FALLBACK_MODELS = "gemini-flash-latest"
+
+# Secrets are uploaded by the Deploy workflow from GitHub secrets (see README); never commit them:
+# TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, GEMINI_API_KEY, ALLOWED_CHAT_ID
