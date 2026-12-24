@@ -1,5 +1,5 @@
 {
-  "name": "invest-newsline-bot",
+  "name": "ai-news-bot",
   "version": "1.0.0",
   "description": "Telegram bot that sends new AI articles with summaries",
   "directories": {
